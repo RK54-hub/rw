@@ -1,0 +1,75 @@
+<!-- Device Add Dialog -->
+	<div id="device-dialog" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:2000;align-items:center;justify-content:center;">
+		<div style="background:#fff;padding:24px 32px;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,0.2);min-width:320px;max-width:90vw;">
+			<h3 style="margin-top:0;">Add Device</h3>
+			<label for="device-name">Name:</label>
+			<input type="text" id="device-name" style="width:100%;margin-bottom:12px;padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;">
+			<div style="margin-bottom:12px;">
+				<label>Share Location:</label>
+				<label style="margin-left:12px;"><input type="radio" name="share-location" value="on" checked> On</label>
+				<label style="margin-left:12px;"><input type="radio" name="share-location" value="off"> Off</label> <br>
+                <label>Mobile Number: <input type="text" id="device-mobile" style="margin-bottom:10px;width:90%;padding:6px 10px;border-radius:4px;border:1px solid #ccc;" maxlength="15" pattern="[0-9]+"></label><br>
+			</div>
+			<button id="device-submit-btn" style="padding:6px 18px;font-size:1rem;border-radius:4px;border:none;background:#136aec;color:#fff;cursor:pointer;">Submit</button>
+			<button id="device-cancel-btn" style="padding:6px 18px;font-size:1rem;border-radius:4px;border:none;background:#ccc;color:#333;cursor:pointer;margin-left:8px;">Cancel</button>
+		</div>
+	</div>
+
+<!-- Share Location Dialog -->
+<div id="share-location-dialog" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:2001;align-items:center;justify-content:center;">
+  <div style="background:#fff;padding:24px 32px;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,0.2);min-width:300px;max-width:90vw;">
+    <h3 style="margin-top:0;">Connect Your Device</h3>
+    <p>To track your current location on the map, please allow location access and click 'Connect'.</p>
+	<label>Name: <input type="text" id="share-location-name" style="margin-bottom:10px;width:90%;padding:6px 10px;border-radius:4px;border:1px solid #ccc;"></label><br>
+    <button id="connect-device-btn" style="margin-top:16px;padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#136aec;color:#fff;cursor:pointer;">Connect</button>
+    <button id="close-share-dialog-btn" style="margin-top:16px;margin-left:8px;padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#ccc;color:#333;cursor:pointer;">Cancel</button>
+  </div>
+</div>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Live Tracking System</title>
+	<!-- Leaflet CSS -->
+	<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<div id="info">Waiting for location...</div>
+	<div id="search-bar" style="position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:1100;background:#fff;padding:8px 16px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.15);display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+		<input type="text" id="from-input" placeholder="From location..." style="padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;min-width:180px;">
+		<input type="text" id="to-input" placeholder="To location..." style="padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;min-width:180px;">
+		<button id="route-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#136aec;color:#fff;cursor:pointer;">Show Route</button>
+		<button id="fix-location-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#28a745;color:#fff;cursor:pointer;">Fix My Location</button>
+		<input type="text" id="location-input" placeholder="Search location..." style="padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;min-width:180px;">
+	<button id="search-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#007bff;color:#fff;cursor:pointer;">Search</button>
+	<button id="add-device-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#ff9800;color:#fff;cursor:pointer;margin-top:8px;">Add Device</button>
+	</div>
+	<div id="route-info" style="position:absolute;top:110px;left:50%;transform:translateX(-50%);z-index:1100;background:#fff;padding:8px 16px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.15);display:none;gap:8px;align-items:center;">
+		<span id="distance"></span>
+		<span id="duration"></span>
+	</div>
+	<div id="map"></div>
+<button id="share-location-btn" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:1200;padding:8px 18px;font-size:1rem;border-radius:6px;border:none;background:#ff5722;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);">Share My Location</button>
+<button id="server-data-btn" style="position:absolute;bottom:120px;left:50%;transform:translateX(-50%);z-index:1200;padding:8px 18px;font-size:1rem;border-radius:6px;border:none;background:#136aec;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);">Server Data</button>
+
+<!-- Server Data Dialog -->
+<div id="server-data-dialog" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:2002;align-items:center;justify-content:center;">
+	<div style="background:#fff;padding:24px 32px;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,0.2);min-width:300px;max-width:90vw;">
+		<h3 style="margin-top:0;">View Server Data</h3>
+		<label>Password: <input type="password" id="server-password" style="margin-bottom:10px;width:90%;padding:6px 10px;border-radius:4px;border:1px solid #ccc;"></label><br>
+		<button id="server-data-submit-btn" style="margin-top:16px;padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#136aec;color:#fff;cursor:pointer;">Submit</button>
+		<button id="server-data-cancel-btn" style="margin-top:16px;margin-left:8px;padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#ccc;color:#333;cursor:pointer;">Cancel</button>
+		<div id="server-data-result" style="margin-top:18px;max-height:300px;overflow:auto;"></div>
+	</div>
+</div>
+<div id="share-status-bar" style="position:absolute;bottom:75px;left:50%;transform:translateX(-50%);z-index:1201;background:#fff3e0;color:#ff5722;padding:8px 18px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.10);font-size:1rem;min-width:220px;text-align:center;display:none;">Status: Not sharing</div>
+	<!-- Leaflet JS -->
+	<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+	<script src="script.js"></script>
+</body>
+</html>
